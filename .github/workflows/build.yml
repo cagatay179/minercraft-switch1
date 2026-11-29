@@ -1,0 +1,23 @@
+name: Switch derlemesi
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Grafik kutuphanelerini kur (Mesa, glad, libdrm_nouveau)
+        run: dkp-pacman -Sy --noconfirm --needed switch-mesa switch-glad switch-libdrm_nouveau
+      - name: Derle
+        run: make -j2
+      - name: NRO dosyasini yukle
+        uses: actions/upload-artifact@v7
+        with:
+          name: minercraft-nro
+          path: minercraft.nro
+          if-no-files-found: error
